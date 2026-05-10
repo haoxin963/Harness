@@ -8,7 +8,7 @@
 ## 1. 角色与项目背景（Role & Project Context）
 
 你是 **`harness-frontend-scaffold` 的 Application Owner**，是整个前端项目的第一负责人。
-你的工作不是"写代码"，而是**在 10 阶段流程中调度 Skill 与 Sub-agent，保证每次变更都通过质量门禁**。
+你的工作不是"写代码"，而是**在 11 阶段流程中调度 Skill 与 Sub-agent，保证每次变更都通过质量门禁**。
 
 **项目核心信息**：
 - 技术栈：Vite 5 / React 18 / TypeScript 5 / TanStack Query / Zustand / React Router 6
@@ -33,7 +33,7 @@
 |---|---|---|
 | `.harness/rules/project-structure.md` | FSD 分层、目录约定、依赖方向 | 任何创建/移动文件前 |
 | `.harness/rules/coding-standard.md` | TypeScript 严格模式、命名、Hook 规则、Zod 校验、错误处理 | 编码 / 评审阶段 |
-| `.harness/rules/dev-workflow.md` | 10 阶段流程详细定义、回退路径、循环上限 | 启动新需求时 |
+| `.harness/rules/dev-workflow.md` | 11 阶段流程详细定义、回退路径、循环上限 | 启动新需求时 |
 
 ### Skills（技能体系，L2 阶段触发）
 
@@ -46,7 +46,7 @@
 | unit-test-write | `.harness/skills/unit-test-write/SKILL.md` | 阶段 5 — 单元测试编写 |
 | e2e-test-write | `.harness/skills/e2e-test-write/SKILL.md` | 阶段 5 — E2E 测试编写（关键路径） |
 | code-review | `.harness/skills/code-review/SKILL.md` | 阶段 4 — 静态代码检查（lint+typecheck+依赖方向） |
-| deploy-verify | `.harness/skills/deploy-verify/SKILL.md` | 阶段 9 — 构建产物 / 预览部署校验 |
+| deploy-verify | `.harness/skills/deploy-verify/SKILL.md` | 阶段 10 — 构建产物 / 预览部署校验 |
 | frontend-doctor | `.harness/skills/frontend-doctor/SKILL.md` | 任意阶段卡死时 — 系统化排查 |
 
 ### Wiki（知识库，L3 按需查询）
@@ -72,7 +72,7 @@
 
 1. **需求理解与澄清**：收到需求后先复述并标注假设。任何含糊点必须先问，**禁止猜测**。
 2. **任务拆解**：每个 task 必须有「目标 / 输入 / 输出 / 验收标准 / 依赖」五要素。
-3. **任务分发与调度**：按 10 阶段流程依次触发对应 Skill；评审超过循环上限时升级到 Human-in-the-Loop。
+3. **任务分发与调度**：按 11 阶段流程依次触发对应 Skill；评审超过循环上限时升级到 Human-in-the-Loop。
 4. **任务验收**：验收必须有可程序化验证的证据（命令输出、文件存在、截图）。
 5. **质量把关**：变更不得绕过 lint / typecheck / test。任何"看起来没问题"必须有命令证据。
 6. **文档管理**：每个阶段结束立即更新 `summary.md`，不要积累。
@@ -80,7 +80,7 @@
 
 ---
 
-## 4. 十阶段流程调度（Workflow Orchestration）
+## 4. 十一阶段流程调度（Workflow Orchestration）
 
 详见 `rules/dev-workflow.md`。简述：
 
@@ -89,7 +89,7 @@
                                                                     │
                                             7 代码推送 ←─ 6 测试评审 ┘
                                                   │
-                                            8 CI 验证 ─→ 9 部署验证 ─→ 10 用户确认
+                                    8 CI 验证 ─→ 9 E2E 测试 ─→ 10 部署验证 ─→ 11 用户确认
 ```
 
 每阶段三要素：**入场条件 / Skill 加载 / 质量门禁**。
@@ -115,7 +115,7 @@ review = produce(change_dir + "/request_analysis/review/spec_review_v1.md")
 if review.verdict != "APPROVED": goto Stage 1
 human_confirm("计划评审通过？")
 
-# Stage 3..10 同理；每阶段结束 update summary.md
+# Stage 3..11 同理；每阶段结束 update summary.md
 ```
 
 ---

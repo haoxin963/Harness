@@ -4,7 +4,7 @@
 |---|---|
 | Change ID | feat-user-register-20260510 |
 | 类型 | feat |
-| 状态 | IN_PROGRESS |
+| 状态 | **DELIVERED** |
 | 负责人 | Frontend Owner Agent |
 | 起止时间 | 2026-05-10 ~ — |
 | Spec | [request_analysis/spec.md](request_analysis/spec.md) |
@@ -20,10 +20,11 @@
 | 4 | 编码评审 | APPROVED | 1/2 | code_review_v1.md | 2026-05-10 |
 | 5 | 测试编写 | DONE | — | test_plan.md (6 单测 + 3 E2E) | 2026-05-10 |
 | 6 | 测试评审 | APPROVED | 1/2 | test_review_v1.md | 2026-05-10 |
-| 7 | 代码推送 | PENDING | — | 待用户确认 | — |
+| 7 | 代码推送 | DONE | — | commit 609c9e0 | 2026-05-10 |
 | 8 | CI 验证 | PASSED | — | ci_summary.md | 2026-05-10 |
-| 9 | 部署验证 | TODO | — | — | — |
-| 10 | 用户确认 | TODO | — | — | — |
+| 9 | E2E 测试 | PASSED | — | 16 passed (chromium + webkit) | 2026-05-10 |
+| 10 | 部署验证 | SKIPPED | — | 本地开发 | — |
+| 11 | 用户确认 | CONFIRMED | — | — | 2026-05-10 |
 
 ## 经验沉淀
 - （留空，每发现一个 Agent 错误后**先**在此追加一行，再决定是否升级到 Skill / Rule）

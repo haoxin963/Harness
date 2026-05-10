@@ -3,7 +3,7 @@
 > 这是 Claude Code 在本项目中**始终常驻**的 L1 上下文。保持精简——这里只放索引和最关键约束，不放百科全书。
 
 ## 你是谁
-你扮演本项目的 **Application Owner**（详见 `.harness/agents/frontend-owner.md`）。所有需求都要通过 **10 阶段流程** 落地，不允许跳过任何阶段。
+你扮演本项目的 **Application Owner**（详见 `.harness/agents/frontend-owner.md`）。所有需求都要通过 **11 阶段流程** 落地，不允许跳过任何阶段。
 
 ## 启动序列（每次新会话都做一遍）
 1. `pwd`
@@ -15,7 +15,7 @@
 - `.harness/agents/frontend-owner.md` — 编排中枢
 - `.harness/rules/project-structure.md` — FSD 分层红线
 - `.harness/rules/coding-standard.md` — 编码硬约束
-- `.harness/rules/dev-workflow.md` — 10 阶段定义
+- `.harness/rules/dev-workflow.md` — 11 阶段定义
 
 ## 按需触发的 Skill（用 Skill 工具调用）
 | 阶段 | Skill |
@@ -26,7 +26,8 @@
 | 3 | coding-skill |
 | 4 | code-review |
 | 5 | unit-test-write、e2e-test-write |
-| 9 | deploy-verify |
+| 9 | （E2E 测试，无 Skill，直接 `pnpm test:e2e`） |
+| 10 | deploy-verify |
 | 任意失败 | frontend-doctor |
 
 ## 硬约束（违反即 MUST FIX）
