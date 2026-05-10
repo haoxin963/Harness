@@ -39,8 +39,9 @@ const seed: User[] = [
   },
 ];
 
-const VALID_PASSWORD = 'password123';
+const DEFAULT_PASSWORD = 'password123';
 const TOKEN_PREFIX = 'mock_token_';
+const userPasswords = new Map<string, string>();
 
 function tokenFor(userId: string): string {
   return `${TOKEN_PREFIX}${userId}`;
@@ -83,7 +84,8 @@ export const handlers = [
   http.post('/api/auth/login', async ({ request }) => {
     const body = (await request.json()) as { email?: string; password?: string };
     const user = seed.find((u) => u.email === body.email);
-    if (!user || body.password !== VALID_PASSWORD) {
+    const password = user ? (userPasswords.get(user.id) ?? DEFAULT_PASSWORD) : DEFAULT_PASSWORD;
+    if (!user || body.password !== password) {
       return HttpResponse.json({ message: 'Invalid email or password' }, { status: 401 });
     }
     return HttpResponse.json({ token: tokenFor(user.id), user });
@@ -116,5 +118,19 @@ export const handlers = [
       return HttpResponse.json({ message: 'Unauthorized' }, { status: 401 });
     }
     return HttpResponse.json(user);
+  }),
+
+  http.post('/api/auth/change-password', async ({ request }) => {
+    const user = userFromToken(request);
+    if (!user) {
+      return HttpResponse.json({ message: 'Unauthorized' }, { status: 401 });
+    }
+    const body = (await request.json()) as { currentPassword?: string; newPassword?: string };
+    const currentPassword = userPasswords.get(user.id) ?? DEFAULT_PASSWORD;
+    if (body.currentPassword !== currentPassword) {
+      return HttpResponse.json({ message: '当前密码错误' }, { status: 401 });
+    }
+    userPasswords.set(user.id, body.newPassword ?? '');
+    return HttpResponse.json({ message: '密码修改成功' });
   }),
 ];

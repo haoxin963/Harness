@@ -4,6 +4,7 @@ import { UserListPage } from '@pages/user-list/UserListPage';
 import { UserDetailPage } from '@pages/user-detail/UserDetailPage';
 import { LoginPage } from '@pages/login/LoginPage';
 import { RegisterPage } from '@pages/register/RegisterPage';
+import { ChangePasswordPage } from '@pages/settings/ChangePasswordPage';
 import { AuthGuard, UserBadge } from '@features/auth';
 
 const queryClient = new QueryClient({
@@ -41,6 +42,14 @@ export function App() {
               element={
                 <AuthGuard>
                   <UserDetailPage />
+                </AuthGuard>
+              }
+            />
+            <Route
+              path="/settings/password"
+              element={
+                <AuthGuard>
+                  <ChangePasswordPage />
                 </AuthGuard>
               }
             />

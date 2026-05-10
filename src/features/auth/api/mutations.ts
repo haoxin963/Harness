@@ -4,8 +4,10 @@ import {
   logout,
   getMe,
   register,
+  changePassword,
   type LoginRequest,
   type RegisterRequest,
+  type ChangePasswordRequest,
 } from '@entities/auth';
 import { useSessionStore } from '../model/sessionStore';
 
@@ -69,6 +71,12 @@ export function useLogoutMutation() {
       clear();
       qc.clear();
     },
+  });
+}
+
+export function useChangePasswordMutation() {
+  return useMutation({
+    mutationFn: (req: ChangePasswordRequest) => changePassword(req),
   });
 }
 

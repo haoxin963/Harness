@@ -1,13 +1,30 @@
+# Dependencies
 node_modules
+
+# Build output
 dist
-.DS_Store
-*.log
+*.tsbuildinfo
+
+# Test artifacts
 coverage
-.vite
 playwright-report
 test-results
+
+# Environment
 .env
 .env.local
+
+# IDE
 .idea
 .vscode/*
 !.vscode/extensions.json
+
+# OS
+.DS_Store
+
+# Cache
+.vite
+*.log
+
+# Claude Code local settings
+.claude

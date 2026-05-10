@@ -22,3 +22,14 @@ export type Session = z.infer<typeof SessionSchema>;
 
 export const LoginResponseSchema = SessionSchema;
 export type LoginResponse = z.infer<typeof LoginResponseSchema>;
+
+export const ChangePasswordRequestSchema = z.object({
+  currentPassword: z.string().min(1, '请输入当前密码'),
+  newPassword: z.string().min(8, '新密码至少 8 位').max(128, '新密码不能超过 128 位'),
+});
+export type ChangePasswordRequest = z.infer<typeof ChangePasswordRequestSchema>;
+
+export const ChangePasswordResponseSchema = z.object({
+  message: z.string(),
+});
+export type ChangePasswordResponse = z.infer<typeof ChangePasswordResponseSchema>;

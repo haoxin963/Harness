@@ -1,4 +1,4 @@
-import { useNavigate } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { useSessionStore } from '../model/sessionStore';
 import { useLogoutMutation } from '../api/mutations';
 
@@ -18,6 +18,9 @@ export function UserBadge() {
   return (
     <div className="user-badge">
       <span className="user-badge__name">{user.name}</span>
+      <Link to="/settings/password" className="user-badge__link">
+        修改密码
+      </Link>
       <button
         type="button"
         className="user-badge__logout"

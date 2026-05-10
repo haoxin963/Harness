@@ -13,7 +13,7 @@
 - [一、核心原则](#一核心原则)
 - [二、文件作者矩阵（一张大表）](#二文件作者矩阵一张大表)
 - [三、六大类文件的具体修改方式](#三六大类文件的具体修改方式)
-- [四、新需求 0 → DELIVERED 的 25 步实战](#四新需求-0--delivered-的-25-步实战)
+- [四、新需求 0 → DELIVERED 的 27 步实战](#四新需求-0--delivered-的-27-步实战)
 - [五、首次为新项目搭建 Harness 的人工清单](#五首次为新项目搭建-harness-的人工清单)
 - [六、修改 .harness/ 时的硬约束](#六修改-harness-时的硬约束)
 - [七、FAQ](#七faq)
@@ -24,7 +24,7 @@
 
 ### 1.1 范式转移
 
-原文 §3.4 已讲清楚——开发者的核心工作正在从 **写代码** 转向 **设计 Agent 的工作环境**：
+Harness Engineering 的核心理念是——开发者的核心工作正在从 **写代码** 转向 **设计 Agent 的工作环境**：
 
 ```
 传统开发                       Harness 开发
@@ -47,15 +47,15 @@
 
 ### 1.2 五个 Human-in-the-Loop（HITL）确认点
 
-Agent 跑 10 阶段时**只**在这 5 个点停下等你回复——其他 95% 的时间它在自己往前推：
+Agent 跑 11 阶段时**只**在这 5 个点停下等你回复——其他 95% 的时间它在自己往前推：
 
 | # | 触发时机 | 你看什么 | 你说什么 |
 |---|---|---|---|
 | ① | Stage 1 写完发现需求模糊 | Agent 列的澄清问题 | 回答澄清问题 |
 | ② | Stage 2 评审通过后 | spec_review_v1.md 的决议段 | "确认进入编码" / "改一下 X" |
 | ③ | Stage 4 编码评审通过后 | code_review_v1.md 的决议段 | "进入测试" / "改一下 Y" |
-| ④ | Stage 9 部署验证通过后 | preview_report.md 的部署参数 | "确认部署到 staging" |
-| ⑤ | Stage 10 全部跑完 | summary.md 的 DELIVERED 摘要 | "确认交付" |
+| ④ | Stage 10 部署验证通过后 | preview_report.md 的部署参数 | "确认部署到 staging" |
+| ⑤ | Stage 11 全部跑完 | summary.md 的 DELIVERED 摘要 | "确认交付" |
 
 **HITL 是流程红线**——绝不让 Agent 自己跳过这 5 个点。
 
@@ -102,7 +102,7 @@ Agent 跑 10 阶段时**只**在这 5 个点停下等你回复——其他 95% �
 
 ### 2.4 .harness/changes/{change-id}/ — Agent 主导
 
-每个 change 进来时**全是空白**（由 `pnpm harness:new-change` 创建骨架），10 阶段跑完产出：
+每个 change 进来时**全是空白**（由 `pnpm harness:new-change` 创建骨架），11 阶段跑完产出：
 
 | 文件 | 阶段 | 作者 | 人工介入点 |
 |---|---|---|---|
@@ -148,14 +148,14 @@ Agent 跑 10 阶段时**只**在这 5 个点停下等你回复——其他 95% �
 - `CLAUDE.md`
 - `package.json` 关键脚本（`pnpm run ci`、`pnpm harness:*`）
 - `tsconfig*.json`、`vite.config.ts`、`eslint.config.js`
-- `.harness/rules/dev-workflow.md`（10 阶段定义）
+- `.harness/rules/dev-workflow.md`（11 阶段定义）
 - `.harness/templates/change-template/*`
 - `scripts/*.mjs`
 
 **修改时机**：
 - 引入新工具链（如换包管理器）
 - 新增 CI 步骤
-- 流程本身改动（如 10 阶段变 11 阶段）
+- 流程本身改动（如增删阶段或修改门禁）
 
 **操作步骤**：
 1. **必须** 在 `.harness/changes/chore-{name}-YYYYMMDD/` 下开 change 跟踪此次修改。
@@ -311,7 +311,7 @@ pnpm harness:new-change chore add-audit-step
 
 ---
 
-## 四、新需求 0 → DELIVERED 的 25 步实战
+## 四、新需求 0 → DELIVERED 的 27 步实战
 
 下面是从你接到一个新需求开始，每一步谁做什么、操作什么命令、产物在哪。
 
@@ -503,15 +503,30 @@ pnpm preview &
 - bundle 增长 ≤ 阈值？
 回："确认部署到 staging"（生产环境会有更严格审批）。
 
-### Phase 12 — Stage 10：交付（1 步）
+### Phase 12 — Stage 9：E2E 测试（1 步）
 
-**Step 25** [HUMAN] **【HITL ⑤】**
+**Step 25** [AGENT] 运行 E2E 测试
+
+```bash
+pnpm test:e2e
+```
+
+产出 `e2e_test/e2e_summary.md`（浏览器类型、用例数、截图）。
+
+### Phase 13 — Stage 10：部署验证（HITL ④）
+
+**Step 26** [AGENT] 触发 deploy-verify + **[HUMAN] 确认部署参数**
+Agent 构建预览环境，人工确认部署参数。
+
+### Phase 14 — Stage 11：交付（1 步）
+
+**Step 27** [HUMAN] **【HITL ⑤】**
 说："确认交付"。
 Agent 把 `summary.md` 状态置 **DELIVERED**。
 
 ---
 
-### 25 步关键人工介入点速查
+### 27 步关键人工介入点速查
 
 ```
 Step  1 [H] 启动 Claude Code
@@ -522,8 +537,8 @@ Step 10 [H] HITL ② — 计划评审通过
 Step 14 [H] 抽样人工 review 代码
 Step 16 [H] HITL ③ — 编码评审通过
 Step 21 [H] 执行 git commit
-Step 24 [H] HITL ④ — 部署参数确认
-Step 25 [H] HITL ⑤ — 最终交付
+Step 26 [H] HITL ④ — 部署参数确认
+Step 27 [H] HITL ⑤ — 最终交付
 ```
 
 **人工总耗时**：~15-25 分钟（不含等 Agent 跑的时间）。
@@ -589,7 +604,7 @@ git init && git add . && git commit -m "chore: init from harness scaffold"
 挑一个**真实但不紧急**的小需求：
 - 加一个 health check 页面、加一个 footer 版权信息、加一个 404 页面……
 
-跑 25 步全流程。重点不是产出代码，是**走一遍**——你会发现：
+跑 27 步全流程。重点不是产出代码，是**走一遍**——你会发现：
 - 哪些 rule 写得不够具体（Agent 走偏了）
 - 哪些 spec 章节模板不合用
 - 哪些 Checklist 项缺失
@@ -611,7 +626,7 @@ git init && git add . && git commit -m "chore: init from harness scaffold"
 第一次正式接真实需求前必须满足：
 - [ ] `pnpm harness:doctor` 0 errors / 0 warnings
 - [ ] `node scripts/check-deps.mjs` 0 violations
-- [ ] 至少 2 次 Dry Run 跑完整 10 阶段无人工跳步骤
+- [ ] 至少 2 次 Dry Run 跑完整 11 阶段无人工跳步骤
 - [ ] 至少 1 次 Dry Run 由非创建者跑通
 - [ ] `summary.md` 经验沉淀段累积 ≥ 5 条
 
@@ -729,5 +744,5 @@ grep -A 3 "经验沉淀" .harness/changes/*/summary.md | head -50
 
 - [HOW-TO-RUN-LOGIN.md](./HOW-TO-RUN-LOGIN.md) — 一次完整的 Replay
 - [HARNESS-USAGE-GUIDE.md](./HARNESS-USAGE-GUIDE.md) — 日常使用 Manual
-- [.harness/rules/dev-workflow.md](../.harness/rules/dev-workflow.md) — 10 阶段权威定义
+- [.harness/rules/dev-workflow.md](../.harness/rules/dev-workflow.md) — 11 阶段权威定义
 - [.harness/agents/frontend-owner.md](../.harness/agents/frontend-owner.md) — Owner Agent 编排逻辑

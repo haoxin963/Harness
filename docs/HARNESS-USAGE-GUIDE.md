@@ -42,7 +42,7 @@ ROI = (返工减少 × 团队规模 × 时间) - 一次性建设成本
 
 按经验，**第 5-8 个 change 之后就回本**。
 
-### 四要素 + 10 阶段 + 5 HITL = 一张工作流
+### 四要素 + 11 阶段 + 5 HITL = 一张工作流
 
 ```
 ┌─ 四要素（物理载体在 .harness/）────────────┐
@@ -52,14 +52,14 @@ ROI = (返工减少 × 团队规模 × 时间) - 一次性建设成本
 │ Changes  记录 Agent "做了什么"              │
 └─────────────────────────────────────────────┘
               │
-              │ 在 10 阶段流程中被调度
+              │ 在 11 阶段流程中被调度
               ▼
-┌─ 10 阶段（详见 .harness/rules/dev-workflow.md）────┐
+┌─ 11 阶段（详见 .harness/rules/dev-workflow.md）────┐
 │ 1需求 →2评审 →3编码 →4评审 →5测试               │
 │                                  │                │
 │   7推送 ←─ 6测试评审 ←──────────┘                │
 │       │                                           │
-│       └→ 8 CI →9 部署 →10 用户确认               │
+│       └→ 8 CI →9 E2E →10 部署 →11 用户确认       │
 └────────────────────────────────────────────────────┘
               │
               │ 每个 HITL 确认点暂停等用户
@@ -87,15 +87,16 @@ pnpm harness:new-change feat dashboard-export
 点击右上角"导出"按钮，弹出对话框选时间范围，确认后下载。
 不需要在线预览。"
 
-# 3. Owner Agent 自动调度 10 阶段
+# 3. Owner Agent 自动调度 11 阶段
 #    - Stage 1 → 你看 spec.md / tasks.md
 #    - HITL ② → 你回 "确认进入编码"
 #    - Stage 3-6 → 你看产出物
 #    - HITL ③ → 你回 "进入测试"
 #    - Stage 7 → 你执行 git commit（或让 Claude 执行）
-#    - Stage 8 → pnpm run ci
+#    - Stage 8 → pnpm run ci（单元测试）
+#    - Stage 9 → pnpm test:e2e（E2E 测试）
 #    - HITL ④ → 你确认部署参数
-#    - Stage 10 → 你回 "确认交付"
+#    - Stage 11 → 你回 "确认交付"
 
 # 4. summary.md 状态置 DELIVERED，change 归档
 ```
@@ -192,7 +193,7 @@ pnpm harness:new-change feat dashboard-export
 | 本地能跑 CI 跑不过 | 检查 `pnpm-lock.yaml` 是否提交 | 检查 Node 版本一致 |
 | Agent 写出来的代码不符合 FSD | 立刻打断，调 `code-review` 跑 `check-deps.mjs` | 让 Agent 加载对应 spec 重写（不要让它"理解一下重新写"，必须显式 load spec） |
 | Agent 跳过测试直接说"完成" | 在 `summary.md` 阶段进度表里看到 Stage 5 标 TODO | **永远**不接受 Stage 8 跳过 → 强制回 Stage 5 |
-| Agent 在评审循环 ≥ 3 轮 | 立刻升级 HITL | 不要让 Agent 自我无限纠错（原文反复强调）|
+| Agent 在评审循环 ≥ 3 轮 | 立刻升级 HITL | 不要让 Agent 自我无限纠错（Harness 核心原则） |
 | 跨切片导入被 ESLint 拦截 | 不要解禁 ESLint，去看 spec | 多半是没通过 `index.ts` 公共出口 |
 
 ### 通用诊断法（5 步）
@@ -222,7 +223,7 @@ pnpm harness:new-change feat dashboard-export
 
 1. [README.md](../README.md) — 5 分钟
 2. [.harness/agents/frontend-owner.md](../.harness/agents/frontend-owner.md) — 10 分钟，**地图**
-3. [.harness/rules/dev-workflow.md](../.harness/rules/dev-workflow.md) — 15 分钟，**10 阶段定义**
+3. [.harness/rules/dev-workflow.md](../.harness/rules/dev-workflow.md) — 15 分钟，**11 阶段定义**
 4. [.harness/rules/project-structure.md](../.harness/rules/project-structure.md) — 10 分钟，**FSD 红线**
 5. [.harness/rules/coding-standard.md](../.harness/rules/coding-standard.md) — 15 分钟，**硬约束**
 6. [.harness/changes/feat-user-list-20260507/summary.md](../.harness/changes/feat-user-list-20260507/summary.md) — 5 分钟，**最简范例**
@@ -245,7 +246,7 @@ pnpm harness:new-change feat dashboard-export
 
 ### Week 1：跑一个 Dry Run change
 
-挑一个**真实但不紧急**的小需求，按 10 阶段完整跑。重点不是产出，是**走流程**。
+挑一个**真实但不紧急**的小需求，按 11 阶段完整跑。重点不是产出，是**走流程**。
 
 任何想"省一步"的冲动都立刻警觉——那是 Anthropic 提到的 Premature Victory 心理。
 
@@ -322,7 +323,7 @@ pnpm harness:new-change feat dashboard-export
 如果 Agent 反复跳步骤或想偷懒：
 
 ```
-"请严格按 dev-workflow.md 走 10 阶段。当前你在哪一阶段？请把 summary.md 阶段进度表更新后再说话。"
+"请严格按 dev-workflow.md 走 11 阶段。当前你在哪一阶段？请把 summary.md 阶段进度表更新后再说话。"
 ```
 
 这一句通常能把 Agent 拉回流程。
@@ -415,7 +416,7 @@ ls src/                       # 是否符合分层模式
 - Week 3：开内部分享，展示 AI 代码采纳率数据。
 - Week 4：团队全员入场，统一约定。
 
-> **关键忠告**：不要把 Harness 作为 KPI 强推。先用结果说服自己，再用结果说服别人。原文阿里团队也是先做出 25% → 90% 的数据，再外推。
+> **关键忠告**：不要把 Harness 作为 KPI 强推。先用结果说服自己，再用结果说服别人。
 
 ---
 
@@ -446,7 +447,7 @@ function harness_morning() {
 | 术语 | 含义 |
 |---|---|
 | Harness | 围绕 Agent 设计的约束 / 反馈 / 编排系统总称 |
-| Owner Agent | 编排中枢 Agent，串联 10 阶段 |
+| Owner Agent | 编排中枢 Agent，串联 11 阶段 |
 | Skill | 一份结构化 SOP，对应特定阶段的工作流程 |
 | Rule | 不随需求变化的硬约束 |
 | Wiki | 业务上下文知识库（按需加载）|
@@ -461,7 +462,7 @@ function harness_morning() {
 
 ## 进一步阅读
 
-- 原文：[Harness Engineering：耗时一周，我是如何将应用的 AI Coding 率提升至 90% 的](https://mp.weixin.qq.com/s/rlIyIIZOXFObNIXbPI7gDg)
-- Anthropic：Effective harnesses for long-running agents
-- OpenAI：Harness engineering: leveraging Codex in an agent-first world
-- Mitchell Hashimoto：Every time you discover an agent has made a mistake, you take the time to engineer a solution so that it can never make that mistake again.
+- [Anthropic: Effective harnesses for long-running agents](https://www.anthropic.com/engineering/effective-harnesses-for-long-running-agents)
+- [Anthropic: Harness design for long-running application development](https://www.anthropic.com/engineering/harness-design-long-running-apps)
+- [OpenAI: Harness engineering: leveraging Codex in an agent-first world](https://openai.com/index/harness-engineering/)
+- Mitchell Hashimoto: *"Every time you discover an agent has made a mistake, you take the time to engineer a solution so that it can never make that mistake again."*
