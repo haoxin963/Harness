@@ -1,0 +1,21 @@
+{
+  "$schema": "https://example.com/mcp-servers.schema.json",
+  "_comment": "在你接入实际 MCP server 之前，把对应配置补全。这里给出推荐的前端工程 MCP 矩阵。",
+  "mcpServers": {
+    "playwright": {
+      "command": "npx",
+      "args": ["-y", "@modelcontextprotocol/server-playwright"],
+      "purpose": "在 Agent 内部做 UI 截图比对、用户路径回放、Premature Feature Completion 检测"
+    },
+    "filesystem": {
+      "command": "npx",
+      "args": ["-y", "@modelcontextprotocol/server-filesystem", "/Users/haoxin/Documents/project/Harness"],
+      "purpose": "受限文件读写沙箱"
+    },
+    "fetch": {
+      "command": "npx",
+      "args": ["-y", "@modelcontextprotocol/server-fetch"],
+      "purpose": "Agent 自主拉取 PRD / 设计稿 / API 文档"
+    }
+  }
+}

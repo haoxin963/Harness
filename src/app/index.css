@@ -1,0 +1,141 @@
+:root {
+  --color-fg: #1f2937;
+  --color-bg: #f9fafb;
+  --color-primary: #2563eb;
+  --color-border: #e5e7eb;
+  font-family:
+    'Inter',
+    system-ui,
+    -apple-system,
+    'Helvetica Neue',
+    sans-serif;
+  color: var(--color-fg);
+  background: var(--color-bg);
+}
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+}
+.app-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 24px;
+  border-bottom: 1px solid var(--color-border);
+  background: #fff;
+}
+.app-header h1 {
+  font-size: 16px;
+  margin: 0;
+}
+.app-header nav a {
+  color: var(--color-primary);
+  text-decoration: none;
+  margin-left: 16px;
+}
+.app-main {
+  padding: 24px;
+  max-width: 1080px;
+  margin: 0 auto;
+}
+table {
+  width: 100%;
+  border-collapse: collapse;
+  background: #fff;
+}
+th,
+td {
+  padding: 8px 12px;
+  text-align: left;
+  border-bottom: 1px solid var(--color-border);
+}
+th {
+  background: #f3f4f6;
+}
+input,
+button {
+  font: inherit;
+  padding: 6px 10px;
+  border: 1px solid var(--color-border);
+  border-radius: 6px;
+}
+button {
+  background: var(--color-primary);
+  color: #fff;
+  border-color: var(--color-primary);
+  cursor: pointer;
+}
+button[disabled] {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+.toolbar {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.login-page {
+  display: flex;
+  justify-content: center;
+  padding-top: 48px;
+}
+.login-form {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  width: 320px;
+  padding: 24px;
+  background: #fff;
+  border: 1px solid var(--color-border);
+  border-radius: 8px;
+}
+.login-form h2 {
+  margin: 0 0 8px;
+  font-size: 18px;
+}
+.login-form label {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 13px;
+  color: #4b5563;
+}
+.login-form input {
+  width: 100%;
+}
+.login-form__error {
+  color: #b91c1c;
+  margin: 0;
+  font-size: 13px;
+}
+.login-form__hint {
+  color: #6b7280;
+  font-size: 12px;
+  margin: 4px 0 0;
+}
+.login-form__hint code {
+  background: #f3f4f6;
+  padding: 1px 4px;
+  border-radius: 3px;
+}
+
+.user-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-left: 16px;
+}
+.user-badge__name {
+  color: #374151;
+  font-size: 13px;
+}
+.user-badge__logout {
+  background: transparent;
+  color: var(--color-primary);
+  border: 1px solid var(--color-primary);
+  padding: 4px 10px;
+  font-size: 12px;
+}

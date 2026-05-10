@@ -1,0 +1,13 @@
+node_modules
+dist
+.DS_Store
+*.log
+coverage
+.vite
+playwright-report
+test-results
+.env
+.env.local
+.idea
+.vscode/*
+!.vscode/extensions.json
