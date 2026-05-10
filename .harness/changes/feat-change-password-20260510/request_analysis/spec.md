@@ -2,66 +2,62 @@
 
 ## 背景
 
-当前应用已具备登录和注册功能，但用户无法修改自己的密码。出于安全考虑（定期更换密码、密码泄露后修复），需要提供**修改密码**功能。登录用户可以在设置页面输入当前密码和新密码来更新自己的密码。
+当前应用已支持登录、注册和登录态保护，但登录用户缺少自助修改密码入口。该能力用于用户在密码泄露、定期轮换密码或主动提升账号安全时，能够在不退出当前会话的情况下完成密码更新。
 
 ## 范围（In Scope）
 
-- 新增路由 `/settings/password`，含 ChangePasswordForm 组件。
-- 表单字段：
-  - 当前密码（`currentPassword`）
-  - 新密码（`newPassword`）
-  - 确认新密码（`confirmPassword`）
-- 提交后调用 `POST /api/auth/change-password`：
-  - 请求体：`{ currentPassword, newPassword }`
-  - 成功返回 `{ message: "Password changed successfully" }`
-  - 当前密码错误返回 401 Unauthorized
-- 表单校验：
-  - 当前密码：必填
-  - 新密码：8-128 字符
-  - 确认密码：必须与新密码一致
-  - 新密码不能与当前密码相同
-- 成功后显示成功提示，清空表单。
-- 新增 `/settings` 路由作为设置入口页（或直接使用 `/settings/password`）。
-- 用户下拉菜单（UserBadge）增加"修改密码"入口链接。
-- 未登录用户访问 `/settings/password` 重定向到 `/login`。
-- MSW mock `POST /api/auth/change-password` 端点。
-- 完整单测覆盖 + 1 条关键路径 E2E。
+- 新增登录用户可访问的 `/settings/password` 修改密码页面。
+- 页面包含修改密码表单，字段为：
+  - 当前密码 `currentPassword`
+  - 新密码 `newPassword`
+  - 确认新密码 `confirmPassword`
+- 表单提交调用 `POST /api/auth/change-password`，请求体为 `{ currentPassword, newPassword }`。
+- API 成功响应 `{ message: "密码修改成功" }`，当前密码错误时返回 401。
+- 前端校验：
+  - 当前密码必填。
+  - 新密码长度 8-128 字符。
+  - 确认新密码必须与新密码一致。
+  - 新密码不能与当前密码相同。
+- 成功后显示成功提示，并清空表单。
+- `UserBadge` 增加“修改密码”入口，跳转到 `/settings/password`。
+- 未登录用户访问 `/settings/password` 时重定向到 `/login?next=/settings/password`。
+- MSW 增加 `POST /api/auth/change-password` mock。
+- 增加单元测试与 E2E 覆盖关键路径。
 
 ## 非目标（Out of Scope）
 
-- ❌ 密码强度校验（大小写、数字、特殊字符）—— 本期只校验长度。
-- ❌ 修改密码后强制登出/重新登录。
-- ❌ 密码修改邮件通知。
-- ❌ 忘记密码/重置密码功能。
-- ❌ 密码历史记录（禁止使用近 N 次密码）。
-- ❌ 国际化（文案先用中文硬编码）。
-- ❌ 视觉走查 / 设计稿对齐（沿用现有极简样式）。
+- 不做密码强度策略（大小写、数字、特殊字符）校验。
+- 不做修改密码后强制登出或重新登录。
+- 不做邮件、短信或站内信通知。
+- 不做忘记密码、重置密码或密码历史功能。
+- 不新增国际化体系，文案沿用当前中文硬编码风格。
+- 不重构认证、路由、样式系统或全局导航结构。
 
 ## 核心场景
 
-1. **修改成功**：登录用户打开 `/settings/password` → 输入当前密码 + 新密码 + 确认密码 → 提交 → 显示成功提示 → 表单清空。
-2. **当前密码错误**：输入错误的当前密码 → 提交 → 接口返回 401 → 表单下方显示 `role="alert"` 错误提示"当前密码错误"。
-3. **确认密码不匹配**：新密码与确认密码不一致 → 前端阻止提交，显示错误提示。
-4. **新旧密码相同**：新密码与当前密码相同 → 前端阻止提交，显示错误提示。
-5. **密码长度不符**：新密码少于 8 位 → 前端阻止提交，显示错误提示。
-6. **从 UserBadge 跳转**：点击用户下拉菜单的"修改密码" → 跳转 `/settings/password`。
-7. **未登录访问**：未登录用户访问 `/settings/password` → 重定向到 `/login?next=/settings/password`。
+1. 登录用户从 `UserBadge` 点击“修改密码”，进入 `/settings/password`。
+2. 用户输入正确当前密码、新密码和确认密码，提交后看到成功提示，三个密码字段被清空。
+3. 用户输入错误当前密码，接口返回 401，表单显示 `role="alert"` 错误提示“当前密码错误”。
+4. 用户输入不一致的确认密码，前端阻止提交并显示校验错误。
+5. 用户输入与当前密码相同的新密码，前端阻止提交并显示校验错误。
+6. 用户输入长度不符合要求的新密码，前端阻止提交并显示校验错误。
+7. 未登录用户直访 `/settings/password`，被 `AuthGuard` 重定向到登录页并保留 `next` 参数。
 
 ## 验收标准
 
-- AC1：`pnpm test` 通过且新增用例数 ≥ 4（成功 / 当前密码错误 / 确认不匹配 / 新旧相同）。
-- AC2：`pnpm test:e2e` 通过且新增至少 1 条 E2E（"登录 → 修改密码成功 → 显示成功提示"）。
-- AC3：`pnpm typecheck && pnpm lint` 退出码 0，0 warning。
-- AC4：`node scripts/check-deps.mjs` 退出码 0（无 FSD 跨层违规）。
-- AC5：浏览器手测：
-  - `/settings/password` 可访问，表单可填写
-  - 修改成功 → 显示成功提示
-  - 当前密码错误 → 显示错误
-  - 未登录访问 → 跳转登录
-- AC6：`pnpm build` 后 bundle gzip 增长 ≤ 5KB。
+- AC1：`src/entities/auth/model/types.ts` 存在 `ChangePasswordRequestSchema` 和 `ChangePasswordResponseSchema`，外部响应进入应用前经过 Zod 校验。
+- AC2：`src/entities/auth/api/authApi.ts` 提供 `changePassword`，请求路径为 `/api/auth/change-password`。
+- AC3：`src/features/auth/api/mutations.ts` 提供 `useChangePasswordMutation`，使用 TanStack Query mutation。
+- AC4：`src/features/auth/ui/ChangePasswordForm.tsx` 完成四类前端校验：必填、长度、确认密码一致、新旧密码不同。
+- AC5：`src/app/App.tsx` 注册受保护的 `/settings/password` 路由；未登录访问跳转 `/login?next=/settings/password`。
+- AC6：`src/features/auth/ui/UserBadge.tsx` 有“修改密码”链接。
+- AC7：`src/shared/api/msw/handlers.ts` mock 成功与 401 当前密码错误场景。
+- AC8：`pnpm run ci` 退出码为 0，Vitest `numTotalTests > 0` 且 `numFailedTests == 0`。
+- AC9：`pnpm test:e2e` 退出码为 0，Playwright 全部通过，覆盖修改密码成功、当前密码错误、入口跳转和未登录跳转。
+- AC10：`node scripts/check-deps.mjs` 退出码为 0，无 FSD 依赖方向违规。
 
 ## 风险与权衡
 
-- **权衡**：修改密码后不强制重新登录，减少用户打断，但其他设备的 session 仍然有效。
-  - **缓解**：本期 MVP 可接受；后续可增加"登出所有设备"选项。
-- **权衡**：复用 AuthGuard 保护 `/settings/*` 路由，保持一致性。
+- 修改密码后不强制重新登录会降低安全闭环强度，但能避免打断当前会话；本期作为 MVP 接受。
+- 密码强度只校验长度，策略简单且与当前需求一致；复杂策略后续由独立 change 承接。
+- 当前功能复用既有 AuthGuard、TanStack Query 和 MSW 体系，避免引入新的状态管理或网络层。

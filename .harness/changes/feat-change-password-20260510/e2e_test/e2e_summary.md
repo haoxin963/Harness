@@ -1,4 +1,4 @@
-# E2E Summary: feat-change-password-20260510
+# E2E Summary
 
 ## Command
 
@@ -12,9 +12,9 @@ pnpm test:e2e
 - Playwright: 24 passed
 - Browsers: chromium, webkit
 
-## Covered Change Password Scenarios
+## Change Password Coverage
 
-- 登录用户修改密码成功后显示成功提示
-- 当前密码错误时显示错误提示
-- 从 UserBadge 跳转到修改密码页
-- 未登录用户访问 `/settings/password` 跳转到登录页
+- 登录用户修改密码成功并看到成功提示。
+- 当前密码错误时看到错误提示。
+- 从 UserBadge 跳转到修改密码页。
+- 未登录用户访问 `/settings/password` 后跳转到登录页。
